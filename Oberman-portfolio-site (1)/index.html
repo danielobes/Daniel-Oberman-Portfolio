@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daniel Oberman architectural portfolio</title>
+<meta name="claude:search" content="An architectural portfolio website: a filter bar over a grid of tall project photos on the left, beside a pale blue and white 3D map on the right that shows each studio project as a massing model on its site in New York City and Long Island. Picking a photo flies the map to that site and orbits the model, and project pages below hold galleries and descriptions. Styled like a real estate developer's portfolio page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Oswald:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111314);--ink:light-dark(#1b1b1b,#eceeee);--mute:light-dark(#6b7178,#9aa2a5);--line:light-dark(#d9dcdf,#2a2e30);--water:light-dark(#d6e6f3,#1a2833);--land:light-dark(#ffffff,#22272b);--coast:light-dark(#bcd2e4,#34495a);--ctx:light-dark(#e3e7ec,#3a4046);--lbl:light-dark(#4f5d6b,#93a3b3);--acc:#e2462b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:300;line-height:1.08;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body class="locked">
+<div class="vintro" id="vintro" role="dialog" aria-label="Intro video"><video id="vid" src="intro.mp4" poster="intro-poster.jpg" muted playsinline preload="auto"></video><div class="vt"><b>Daniel Oberman</b><span>Architectural portfolio · Columbia GSAPP</span></div><button id="skip">Skip intro</button></div>
+
+<style>
+header{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
+header .in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;padding:0 40px}
+.brand{text-decoration:none;white-space:nowrap;display:flex;align-items:baseline;gap:14px}
+.brand b{font-weight:500;font-size:18px}
+.brand span{font:400 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);border-left:1px solid var(--line);padding-left:14px}
+nav{display:flex;gap:26px;font:400 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;overflow-x:auto}
+nav a{text-decoration:none;color:var(--mute);white-space:nowrap;padding:10px 0}
+nav a:hover{color:var(--ink)}
+@media(max-width:700px){header .in{padding:0 16px}.brand{flex-direction:column;gap:0;line-height:1.25}.brand span{border:0;padding:0;font-size:12px}nav{gap:16px;font-size:13px}nav a:first-child{display:none}}
+</style>
+<header><div class="in">
+  <a class="brand" href="#top"><b>Daniel Oberman</b><span>Architectural portfolio</span></a>
+  <nav><a href="#top">Portfolio</a><a href="#projects">Projects</a><a href="#about">About</a></nav>
+</div></header>
+
+<style>
+#top{padding:0 40px}
+.bar{display:flex;align-items:center;gap:30px;border-bottom:1px solid var(--line);padding:22px 0 14px;font:400 15px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.bar .lab{color:var(--mute);letter-spacing:.1em;white-space:nowrap}
+.filters{display:flex;gap:28px;flex:1;overflow-x:auto;scrollbar-width:none}
+.bar button{background:none;border:0;padding:6px 0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink);white-space:nowrap;border-bottom:2px solid transparent;min-height:40px}
+.bar button[aria-pressed=true]{border-bottom-color:var(--ink)}
+.bar button:hover{color:var(--acc)}
+#viewall{color:var(--mute)}
+.front{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding:40px 0 60px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:32px 22px;align-items:start}
+.card{border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;width:100%;align-self:start}
+.ph{position:relative;display:block;aspect-ratio:2/3;overflow:hidden;background:var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.card:hover .ph img,.card.on .ph img{transform:scale(1.04)}
+.tag{position:absolute;left:0;right:0;bottom:0;background:light-dark(#ffffffd9,#111314d9);text-align:center;font:400 17px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:12px 8px}
+.card b{display:block;font-weight:400;font-size:19px;line-height:1.3;margin-top:14px}
+.card small{display:block;color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:4px}
+.card.on b{color:var(--acc)}
+.card{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.vintro{position:fixed;inset:0;z-index:3000;background:#0c0d0e;transition:opacity 1.6s ease}
+.vintro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vintro::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 45%,#000a)}
+.vt{position:absolute;left:clamp(20px,5vw,64px);bottom:clamp(28px,8vh,80px);z-index:1;color:#fff;animation:fin 1.4s .5s both}
+.vt b{display:block;font-weight:300;font-size:clamp(36px,6vw,72px);line-height:1.05}
+.vt span{display:block;font:400 clamp(12px,1.4vw,16px) Oswald,sans-serif;text-transform:uppercase;letter-spacing:.32em;margin-top:12px;opacity:.85}
+#skip{position:absolute;right:clamp(16px,4vw,48px);bottom:clamp(28px,8vh,80px);z-index:1;background:#0003;color:#fff;border:1px solid #fff8;min-height:44px;padding:0 18px;font:400 13px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.14em;backdrop-filter:blur(4px)}
+#skip:hover{background:#fff;color:#111}
+.vintro.out{opacity:0;pointer-events:none}
+body.locked{overflow:hidden}
+@keyframes fin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.tool{position:absolute;left:12px;top:60px;z-index:5;width:min(360px,calc(100% - 24px));background:var(--bg);box-shadow:0 4px 18px #0003;padding:14px 16px 12px}
+.tool b{display:block;font:500 13px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.tool .ph2{display:block;font-size:13px;color:var(--mute);line-height:1.4;min-height:2.8em;margin-top:2px}
+.tool .row{display:flex;align-items:center;gap:12px;margin-top:6px}
+.tool .play{width:40px;height:40px;flex:none;border:1px solid var(--line);background:none;font-size:14px;border-radius:50%}
+.tool .play:hover{background:var(--ink);color:var(--bg)}
+.tool input{flex:1;accent-color:var(--acc);height:40px;cursor:pointer}
+.tool .ticks{display:flex;justify-content:space-between;font:400 11px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);padding-left:52px}
+.detail{animation:din .5s ease both}
+@keyframes din{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.back{background:none;border:0;padding:0;min-height:44px;font:400 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+.back:hover{color:var(--acc)}
+.detail .k{font:400 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin-top:18px}
+.detail h2{font-size:clamp(32px,3.6vw,46px);margin:6px 0 18px}
+.detail dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;font-size:14px;margin:0 0 20px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.detail dt{color:var(--mute)}.detail dd{margin:0}
+.detail p{margin:0 0 28px;max-width:68ch}
+.dimgs{display:grid;gap:14px}
+.dimgs img{width:100%;height:auto;display:block;background:var(--line);cursor:zoom-in}
+.dnav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+.mapbox{position:sticky;top:80px;height:calc(100vh - 100px);min-height:520px;background:var(--water)}
+#map{position:absolute;inset:0}
+@media(max-width:900px){#top{padding:0 16px}.bar{gap:18px}.bar .lab{display:none}.front{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:20px}.mapbox{position:relative;top:0;height:62vh;min-height:400px;order:-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.card b{font-size:16px}.tag{font-size:14px;padding:8px}}
+.views{position:absolute;left:12px;top:12px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 70px)}
+.views button{background:var(--bg);border:1px solid var(--line);height:38px;padding:0 13px;font:400 13px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.info{position:absolute;left:12px;bottom:12px;z-index:5;width:min(300px,calc(100% - 24px));background:var(--bg);box-shadow:0 4px 18px #0003;display:none}
+.info.on{display:block}
+.info img{width:100%;height:140px;object-fit:cover;display:block}
+.info div{padding:12px 14px 14px;position:relative}
+.info b{font-weight:500;font-size:15px;display:block;padding-right:30px}
+.info small{color:var(--mute);display:block;margin:2px 0 8px;font-size:12.5px;line-height:1.4}
+.info a{font-size:13px;color:var(--acc);font-weight:500;text-decoration:none}
+.info .x{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;font-size:20px;color:var(--mute)}
+.note{position:absolute;right:8px;bottom:6px;z-index:5;font-size:10.5px;color:var(--mute);text-align:right;max-width:55%;line-height:1.35;pointer-events:none}
+.pin{width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#41505e;border:2px solid #fff;box-shadow:0 2px 6px #0004;display:grid;place-items:center;cursor:pointer;transition:transform .2s,opacity .3s,background .2s}
+.pin span{transform:rotate(45deg);color:#fff;font:500 12px Montserrat,sans-serif}
+.pin.on,.pin.hov{background:var(--acc)}
+.pin.hov{transform:rotate(-45deg) scale(1.2)}
+.close .pin{transform:rotate(-45deg) scale(.7);opacity:.85}
+.lbl{color:var(--lbl);font:500 10.5px Montserrat,sans-serif;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;pointer-events:none;display:none;text-shadow:0 0 3px var(--land),0 0 3px var(--land)}
+.lbl.big{font-size:12px;letter-spacing:.28em}.lbl.wet{color:light-dark(#6b8aa6,#7d9ab3);text-shadow:none}
+.lbl.show{display:block}
+.maplibregl-ctrl-group{background:var(--bg)!important}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:light-dark(none,invert(1))}
+.maplibregl-ctrl-attrib{display:none}
+</style>
+<section id="top">
+  <div class="bar">
+    <span class="lab">Filter by</span>
+    <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+    <button id="viewall">View all</button>
+  </div>
+  <div class="front" id="map-sec">
+    <div><div class="grid" id="cards"></div><div class="detail" id="detail" hidden aria-live="polite"></div></div>
+    <div class="mapbox">
+      <div id="map" role="region" aria-label="3D map of project sites"></div>
+      <div class="views">
+        <button data-v="nyc">Manhattan</button><button data-v="li">Long Island</button>
+        <button id="orbit" aria-pressed="false">Orbit</button>
+      </div>
+      <div class="info" id="info" aria-live="polite"></div>
+      <div class="tool" id="tool" hidden></div>
+      <div class="note">Terracotta Lofts and its neighbors are simplified from the Rhino model; other projects are massing studies drawn from the portfolio boards. Boundaries: NYC Open Data, US Census.</div>
+    </div>
+  </div>
+</section>
+
+<style>
+#projects{padding:72px 0 24px}
+.proj{padding:56px 0;border-top:1px solid var(--line)}
+.proj:first-of-type{border-top:0;padding-top:0}
+.head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;margin-bottom:28px}
+.head .k{font-size:14px;color:var(--mute)}
+.head h2{font-size:clamp(30px,4vw,44px);margin:6px 0 12px}
+.head dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:14px;margin:0}
+.head dt{color:var(--mute)}.head dd{margin:0}
+.head p{margin:0;max-width:68ch}
+.head .loc{margin-top:16px;background:none;border:1px solid var(--ink);height:44px;padding:0 16px;font-size:14px}
+.head .loc:hover{background:var(--ink);color:var(--bg)}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr);gap:16px}}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.gal figure{flex:none;margin:0;scroll-snap-align:start;width:min(88%,980px)}
+.gal img{width:100%;height:auto;display:block;background:var(--line);cursor:zoom-in}
+.galnav{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.galnav button{width:44px;height:44px;border:1px solid var(--line);background:none;font-size:18px}
+</style>
+<section id="projects"><div class="wrap" id="projlist"></div></section>
+
+<style>
+#about{background:var(--ink);color:var(--bg);padding:64px 0}
+#about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+#about h2{font-size:clamp(30px,4vw,44px)}
+#about p{margin:0 0 6px;opacity:.85}
+@media(max-width:760px){#about .wrap{grid-template-columns:minmax(0,1fr)}}
+.lb{position:fixed;inset:0;background:#000e;z-index:2000;display:none;place-items:center;padding:20px}
+.lb.on{display:grid}
+.lb img{max-width:100%;max-height:92vh}
+.lb button{position:absolute;top:12px;right:12px;width:44px;height:44px;background:#fff;border:0;font-size:22px}
+</style>
+<section id="about"><div class="wrap">
+  <h2>Daniel Joseph Oberman</h2>
+  <div>
+    <p>Columbia University, Graduate School of Architecture, Planning and Preservation</p>
+    <p>Djo2137@columbia.edu</p>
+    <p>609-605-0139</p>
+    <p>95 West 95th St., New York</p>
+  </div>
+</div></section>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer"><button aria-label="Close">×</button><img alt=""></div>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const P=[
+ {id:'ronk',n:1,t:'Lake Ronkonkoma Filtration Park',loc:'Lake Ronkonkoma, Long Island',cat:'Landscape + ecology',ll:[40.8346,-73.1257],cam:{zoom:16.1,pitch:62,bearing:-25},
+  course:'Adv. Studio IV, Fields of Play',critic:'Rachely Rotem',team:'Daniel Oberman (research with Harrison Davies)',
+  d:'My architectural intervention is designed to improve water quality and reduce algae growth through the use of subsurface aeration systems integrated into a floating structure. These systems introduce oxygen into the water, helping to restore ecological balance and limit harmful algae production. The project includes research centers focused on monitoring and advancing these remediation strategies. A shading system is incorporated into the design to visually map the location of the aeration pipes, creating a direct connection between the architecture and the environmental systems below. The recreational program features spaces for kayaking and fishing, along with areas for dining, relaxation, and observation. Dedicated viewing surfaces allow users to engage with the underwater environment, making visible the aeration process and the development of fish habitats.',imgs:5},
+ {id:'terra',n:2,t:'Terracotta Lofts',loc:'324 East 5th Street, East Village',cat:'Housing',ll:[40.72595,-73.98795],cam:{zoom:18.1,pitch:58,bearing:190},cc:[40.72583,-73.98804],
+  course:'Core III, Housing',critic:'Hilary Sample',team:'Daniel Oberman + Naomi Jaenicke',
+  d:'The East Village was once a neighborhood of peddlers and craftspeople, but many of the mom-and-pop shops that defined the area have been displaced by fast fashion and single-use goods. Our housing project revives that legacy, supporting both the trades of 1860 (housekeepers, laborers, seamstresses, clerks, peddlers, painters) and the contemporary working class of hospitality workers, artists, educators, and healthcare workers who need affordable housing. The amenity program resupplies residents and the wider community with maker-spaces, art studios, and green wellness environments. The building\u2019s form pays homage to the four tenements beside our site, adopting their typical widths and reconfiguring them to meet modern program, code, and accessibility requirements.',imgs:6},
+ {id:'recy',n:3,t:'Recycling Facility',loc:'Samuel Dickstein Plaza, Lower East Side',cat:'Industrial + civic',ll:[40.71495,-73.98445],cam:{zoom:17.9,pitch:60,bearing:35},
+  course:'Core II',critic:'Marc Tsurumaki',team:'Daniel Oberman',
+  d:'This recycling facility on the Lower East Side turns the neighborhood\u2019s plastic waste into usable furniture and everyday objects, and puts the whole process on public view. Its facade is clad in recycled plastic panels, so the building itself shows what the material can become. Alongside the production floor, educational and community spaces invite residents and young people to learn how recycling works and to take part in it.',imgs:4},
+ {id:'pier',n:4,t:'Gribble Decommission',loc:'Pier 76, Hudson River',cat:'Waterfront',ll:[40.7577,-74.0066],cam:{zoom:16.9,pitch:58,bearing:-20},
+  course:'Core Studio I, Fall 2024',critic:'Amina Blacksher',team:'Daniel Oberman',
+  d:'Pier 76 stands at a crucial intersection of development and demolition. The site has been severely impacted by a gribble infestation, necessitating a $150 million repair to restore its structural pilings. My project aims to explore a sustainable and cost-effective approach to decommissioning coastal structures, leveraging the natural behavior of gribbles to facilitate the process. By harnessing the gribbles\u2019 rapid reproduction at an ideal temperature of 73\u00b0F, my design incorporates heat lamp devices fixed to the pilings below the high tide line. As a designer, I can strategically manage which sections of the site are decommissioned, creating an articulation of control. The site will be sculpted into a form that, at first, may be habitable by humans but later may be completely decommissioned.',imgs:3},
+ {id:'tech',n:5,t:'Tech IV + V',loc:'Technical studies, no single site',cat:'Technology',ll:null,
+  course:'Tech IV + V',critic:'',team:'Full-scale CLT raised floor storefront: D. Oberman, B. Reed, J. Zhang, P. Osathanugrah, P. Wiriyapanlert, T. Hu. Closed-cavity facade adaptive reuse (full CD set): D. Oberman, L. Calandri, B. Reed, E. Yared, J. VanderMolen',
+  d:'A full-scale CLT raised floor storefront assembly, built and tested, and a complete construction document set for a closed-cavity facade on an adaptive reuse building.',imgs:1}
+];
+const cats=['All',...new Set(P.map(p=>p.cat))];
+let filt='All',sel=null;
+const $=s=>document.querySelector(s);
+const img=(p,i)=>`img/${p.id}-${i}.jpg`;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* filters, project sections */
+$('#filters').innerHTML=cats.map(c=>`<button aria-pressed="${c===filt}" data-c="${c}">${c}</button>`).join('');
+const crop={ronk:'52% 50%',terra:'30% 50%',recy:'58% 50%',pier:'72% 40%',tech:'38% 50%'};
+const tags={ronk:'Lake Ronkonkoma',terra:'East Village',recy:'Lower East Side',pier:'Hudson River',tech:'Technology'};
+$('#projlist').innerHTML=P.map(p=>`<article class="proj" id="${p.id}">
+ <div class="head"><div><div class="k">${p.n}. ${p.cat}</div><h2>${p.t}</h2>
+  <dl><dt>Site</dt><dd>${p.loc}</dd><dt>Course</dt><dd>${p.course}</dd>${p.critic?`<dt>Critic</dt><dd>${p.critic}</dd>`:''}<dt>Team</dt><dd>${p.team}</dd></dl>
+  ${p.ll?`<button class="loc" data-id="${p.id}">See the 3D model</button>`:''}</div>
+  <p>${p.d}</p></div>
+ <div class="gal" id="g-${p.id}" tabindex="0" aria-label="${p.t} images">${Array.from({length:p.imgs},(_,i)=>`<figure><img loading="lazy" src="${img(p,i+1)}" alt="${p.t}, board ${i+1}"></figure>`).join('')}</div>
+ ${p.imgs>1?`<div class="galnav"><button data-g="${p.id}" data-d="-1" aria-label="Previous image">←</button><button data-g="${p.id}" data-d="1" aria-label="Next image">→</button></div>`:''}
+</article>`).join('');
+
+/* ---------- 3D massing models (meters, local frame) ---------- */
+const FT=.3048, D2R=Math.PI/180;
+// frame: origin [lat,lng], rot = degrees the local +y axis is turned east of north
+function frame(o,rot){const c=Math.cos(rot*D2R),s=Math.sin(rot*D2R),kx=111320*Math.cos(o[0]*D2R),ky=110540;
+  return (x,y)=>[o[1]+(x*c+y*s)/kx,o[0]+(-x*s+y*c)/ky]}
+const feats=[];
+function poly(f,pts,b,h,c,pid,glass){const r=pts.map(p=>f(p[0],p[1]));r.push(r[0]);feats.push({type:'Feature',properties:{b,h,c,pid,g:glass?1:0},geometry:{type:'Polygon',coordinates:[r]}})}
+const box=(f,x0,y0,x1,y1,b,h,c,pid,g)=>poly(f,[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],b,h,c,pid,g);
+const circ=(cx,cy,r,n=10,k=0,w=0)=>Array.from({length:n},(_,i)=>{const a=i/n*2*Math.PI,rr=r*(1+w*Math.sin(2*a+k)+w*.6*Math.cos(3*a+2*k));return[cx+rr*Math.cos(a),cy+rr*Math.sin(a)]});
+function bar(f,a,b2,w,b,h,c,pid,g){const dx=b2[0]-a[0],dy=b2[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L*w/2,ny=dx/L*w/2;
+  poly(f,[[a[0]+nx,a[1]+ny],[b2[0]+nx,b2[1]+ny],[b2[0]-nx,b2[1]-ny],[a[0]-nx,a[1]-ny]],b,h,c,pid,g)}
+const CTX='ctx';
+
+// 2. Terracotta Lofts: simplified from the Rhino model (terra.json), loaded below
+const TERRA=frame([40.72595,-73.98795],29);
+// 3. Recycling Facility: stripped frame, CLT box inserts, machinery stack, recycled plastic shell on a triangular plaza
+{const f=frame([40.71495,-73.98445],29),id='recy';
+ poly(f,[[-52,-36],[62,-36],[-52,48]],0,.3,'#cdd6c6',id);
+ box(f,-46,-31,-16,-3,0,15,'#e7e7e3',id);
+ [[-50,-26,-40,-17,3,7.5],[-21,-12,-11,-4,6.5,10.5],[-49,-9,-39,-1,10,14],[-28,-35,-16,-28,2.5,6.5],[-36,-14,-26,-6,15,19]].forEach(([a,b,c,d,z0,z1])=>box(f,a,b,c,d,z0,z1,'#bb8b58',id));
+ box(f,-34,-20,-29,-15,15,27,'#9ea4a6',id);
+ bar(f,[-16,-18],[4,-18],5,4,8,'#2f6fd1',id);                          // conveyor
+ poly(f,circ(-31,-17,24,6,.3),0,23,'#d8f0ea',id,1);                    // recycled plastic shell
+ box(f,-14,-33,2,-20,0,9,'#5fcf72',id,1);                              // community volume
+ [[10,-25],[22,-28],[30,-20],[0,-8],[14,-10],[-10,15],[-30,25],[-40,10],[-22,6],[36,-30]].forEach(([x,y])=>{box(f,x-.3,y-.3,x+.3,y+.3,0,3.2,'#6b5a48',id);poly(f,circ(x,y,3.2,8),3,10,'#5f8f4e',id)});
+ [[70,-60,110,-20,55],[75,10,110,45,62],[-110,-60,-70,-25,24],[-105,10,-70,55,20],[-40,60,0,90,18]].forEach(([a,b,c,d,h])=>box(f,a,b,c,d,0,h,CTX,CTX));
+}
+// 4. Pier 76: deck cells on pilings; a timeline value t (0..1) removes cells in a designed order, heat lamps ride the decay front
+const PIERF=frame([40.7572,-74.0054],29);
+function pierFeats(t){
+  const keep=feats.length,f=PIERF,id='pier',L=240,W=72,C=12,nx=L/C,ny=W/C;
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
+    const x1=-i*C,x0=x1-C,y0=-W/2+j*C,y1=y0+C,cy=(y0+y1)/2;
+    let o=.04+.72*(1-i/(nx-1))+.2*(1-Math.abs(cy)/(W/2))+.05*Math.sin(i*1.7+j*2.3);
+    o=Math.min(.97,Math.max(.03,o));
+    if(o>t-.14)box(f,(x0+x1)/2-.7,cy-.7,(x0+x1)/2+.7,cy+.7,0,2.2,'#6b5a48',id);           // piling
+    if(o>t){
+      box(f,x0,y0,x1,y1,2.2,3.4,'#a9aaa6',id);                                              // deck
+      if(i>=3&&i<=12&&j>=1&&j<=4)box(f,x0+(i===3?1:0),y0+(j===1?1:0),x1-(i===12?1:0),y1-(j===4?1:0),3.4,13,'#d1d2ce',id);
+      if(o<=t+.12){box(f,x0,y0,x1,y1,3.4,3.7,'#e2462b',id,1);box(f,x0+1,y0+1,x0+1.8,y0+1.8,0,6.5,'#e2462b',id)}   // heat zone + lamp
+    }
+  }
+  return feats.splice(keep);
+}
+// 1. Lake Ronkonkoma: floating platforms, bridges, research centre, translucent shading canopies on masts
+{const f=frame([40.8346,-73.1257],0),id='ronk';
+ const pads=[[-90,40,34,0],[-20,70,26,1],[40,30,40,2],[-50,-30,30,3],[30,-50,36,4],[100,-10,24,5],[-120,-40,20,6]];
+ pads.forEach(([x,y,r,k])=>poly(f,circ(x,y,r,28,k,.22),0,1.4,'#f6f9fa',id));
+ [[0,1],[1,2],[0,3],[3,4],[2,5],[4,2],[3,6]].forEach(([a,b])=>bar(f,pads[a],pads[b],3,0,1.2,'#e7eef1',id));
+ poly(f,circ(-50,-30,13,20,1,.15),1.4,7,'#d9e6ea',id);                 // research centre
+ poly(f,circ(30,-50,12,20,3,.1),1.4,5,'#d9e6ea',id);
+ [[40,30,36],[-90,40,30],[30,-50,30],[100,-10,22]].forEach(([x,y,r],i)=>{poly(f,circ(x,y,r,28,i+2,.2),9,9.5,'#ffffff',id,1);box(f,x-.6,y-.6,x+.6,y+.6,1.4,9,'#7c8b90',id)});
+ pads.forEach(([x,y,r])=>poly(f,circ(x+r*.2,y,r*.35,16),-0.2,.05,'#9ccad6',id)); // aeration rings
+}
+// 0. Columbia University, Morningside campus: stylized massing for the opening fly-through (frame centred on Low Library)
+const COL=frame([40.80797,-73.96188],29), colLL=(x,y)=>{const q=COL(x,y);return[q[1],q[0]]};
+{const f=COL,id='ctx',st='#ebe6db',st2='#e2dccd',gr='#b9d4a0';
+ box(f,-150,-82,150,-72,0,.15,'#dcd6ca',id);                                   // College Walk
+ box(f,-72,-172,-8,-88,0,.25,gr,id);box(f,8,-172,72,-88,0,.25,gr,id);           // South Lawn
+ box(f,-48,-72,48,-60,0,.6,st2,id);box(f,-44,-60,44,-48,0,1.3,st2,id);box(f,-40,-48,40,-34,0,2,st2,id);   // Low steps
+ box(f,-34,-34,34,34,0,18,st,id);box(f,-14,-40,14,-34,0,16,st,id);              // Low Library + portico
+ [[16,18,29],[13,29,35],[8.5,35,40],[3,40,45]].forEach(([r,b,h])=>poly(f,circ(0,0,r,24),b,h,'#d9d2c2',id));   // dome
+ box(f,-78,-238,78,-182,0,27,st,id);box(f,-30,-182,30,-178,0,25,st,id);        // Butler Library
+ [[-145,-70,-100,-20,26],[-145,-10,-100,40,26],[-145,50,-100,100,26],[-150,150,-100,205,52],[100,-70,145,-20,26],[100,-10,145,30,26],[-60,108,60,150,32],[-150,-170,-110,-90,30],[110,-170,150,-90,30]].forEach(([a,b2,c,d,h])=>box(f,a,b2,c,d,0,h,st2,id));
+ box(f,60,0,96,44,0,19,'#d8cdb8',id);poly(f,circ(78,22,7,16),19,27,'#cfc4ae',id);   // St. Paul's Chapel
+ box(f,58,58,102,98,0,23,'#c9563d',id);box(f,58,58,102,98,23,24.5,'#a8432f',id);   // Avery Hall, home of GSAPP
+}
+const BASE=feats.splice(0);
+let pierT=0,TD=null,pierF=pierFeats(0),terraF=[];
+const MODELS={type:'FeatureCollection',features:[...BASE,...pierF]};
+function refresh(){MODELS.features=[...BASE,...pierF,...terraF];const src=map.getSource('models');if(src)src.setData(MODELS)}
+function setPier(t){pierT=t;pierF=pierFeats(t);refresh()}
+const lake={type:'Feature',geometry:{type:'Polygon',coordinates:[(()=>{const r=[];for(let a=0;a<=6.3;a+=.15){const k=1+.06*Math.cos(3*a)+.04*Math.sin(2*a);r.push([-73.1257+.0068*k*Math.cos(a),40.8346+.0052*k*Math.sin(a)])}r.push(r[0]);return r})()]}};
+
+/* ---------- map ---------- */
+const probe=document.createElement('i');probe.hidden=true;document.body.append(probe);
+const col=k=>{probe.style.color=`var(${k})`;return getComputedStyle(probe).color};
+const map=new maplibregl.Map({container:'map',attributionControl:false,maxPitch:75,minZoom:8,maxZoom:19,
+  maxBounds:[[-74.8,40.2],[-72.2,41.4]],center:[-73.6,40.78],zoom:9,
+  style:{version:8,sources:{land:{type:'geojson',data:{type:'FeatureCollection',features:[]}},lake:{type:'geojson',data:lake},models:{type:'geojson',data:MODELS}},
+   light:{anchor:'map',position:[1.4,210,35],intensity:.22,color:'#ffffff'},
+   layers:[
+    {id:'water',type:'background',paint:{'background-color':col('--water')}},
+    {id:'land',type:'fill',source:'land',paint:{'fill-color':col('--land')}},
+    {id:'coast',type:'line',source:'land',paint:{'line-color':col('--coast'),'line-width':.8}},
+    {id:'lake',type:'fill',source:'lake',paint:{'fill-color':col('--water'),'fill-outline-color':col('--coast')}},
+    {id:'solid',type:'fill-extrusion',source:'models',filter:['==',['get','g'],0],minzoom:12,
+     paint:{'fill-extrusion-color':['case',['==',['get','c'],'ctx'],col('--ctx'),['get','c']],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],12,0,13,1],'fill-extrusion-vertical-gradient':true}},
+    {id:'glass',type:'fill-extrusion',source:'models',filter:['==',['get','g'],1],minzoom:12,
+     paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.5}}
+   ]}});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+const tLL=r=>{const q=r.map(p=>TERRA(p[0],p[1]));q.push(q[0]);return q};
+const tF=(rings,b,h,c,pid)=>({type:'Feature',properties:{b,h,c,pid,g:0},geometry:{type:'Polygon',coordinates:rings.map(tLL)}});
+function terraFeats(){
+  const out=[];if(!TD)return out;
+  TD.b.forEach(([h,rings])=>{const rear=rings[0].every(p=>p[1]<-20);
+    if(h<5&&rear){out.push(tF(rings,0,h,'#8fb06b','terra'));return}
+    out.push(tF(rings,0,Math.min(h,4.3),'#4a3a35','terra'));if(h>4.3)out.push(tF(rings,4.3,h,'#a2412f','terra'))});
+  TD.s.forEach(([h,rings])=>out.push(tF(rings,0,h,'ctx','ctx')));
+  return out;
+}
+function addTerra(t){TD=t;terraF=terraFeats();refresh()}
+map.on('load',()=>fetch('terra.json').then(r=>r.json()).then(addTerra).catch(()=>{}));
+map.on('load',()=>fetch('land.json').then(r=>r.json()).then(g=>map.getSource('land').setData({type:'Feature',properties:{},geometry:g.land})).catch(()=>{}));
+
+// labels
+const labels=[['Low Library',colLL(0,-24),'',15.5,20],['Butler Library',colLL(0,-206),'',15.5,20],['College Walk',colLL(-95,-77),'',16,20],['Avery Hall · GSAPP',colLL(80,104),'',15.5,20],['Columbia University',colLL(0,60),'big',13.5,15.5],['Manhattan',[40.789,-73.962],'big',11,14],['Brooklyn',[40.65,-73.95],'big',10,13],['Queens',[40.715,-73.83],'big',10,13],['The Bronx',[40.85,-73.87],'big',10,13],['Long Island',[40.80,-73.35],'big',8,11],['New Jersey',[40.77,-74.15],'big',9,12],
+ ['Hudson River',[40.775,-74.0115],'wet',12,16],['East River',[40.737,-73.969],'wet',12,16],['Long Island Sound',[40.98,-73.3],'wet',8,11],['Atlantic Ocean',[40.5,-73.4],'wet',8,11],['Lake Ronkonkoma',[40.8392,-73.1257],'wet',13.5,18],['Upper Bay',[40.67,-74.05],'wet',11,14],
+ ['East Village',[40.7285,-73.9835],'',13.5,16.5],['Lower East Side',[40.7178,-73.9885],'',13.5,16.5],['Hudson Yards',[40.7545,-73.9995],'',13.5,16.5],['Midtown',[40.7560,-73.9840],'',13.5,16],['Chelsea',[40.7445,-74.0010],'',13.5,16],
+ ['Williamsburg Bridge',[40.7137,-73.9722],'wet',12.5,16],['Manhattan Bridge',[40.7072,-73.9905],'wet',12.5,16],['Brooklyn Bridge',[40.7058,-73.9972],'wet',12.5,16],['East 5th Street',[40.72604,-73.98845],'',16.5,20],['Grand Street',[40.7158,-73.9855],'',16.5,20],['12th Avenue',[40.7585,-74.0040],'',16,20]];
+const lbls=labels.map(([t,ll,c,z0,z1])=>{const e=document.createElement('div');e.className='lbl '+c;e.textContent=t;new maplibregl.Marker({element:e}).setLngLat([ll[1],ll[0]]).addTo(map);return{e,z0,z1}});
+function zoomUI(){const z=map.getZoom();lbls.forEach(l=>l.e.classList.toggle('show',z>=l.z0&&z<l.z1));$('#map').classList.toggle('close',z>=15.5)}
+map.on('zoom',zoomUI);map.on('load',zoomUI);
+
+// pins
+const markers={};
+P.filter(p=>p.ll).forEach(p=>{const e=document.createElement('div');e.innerHTML=`<div class="pin" id="pin-${p.id}"><span>${p.n}</span></div>`;e.title=p.t;e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',p.t);
+  e.addEventListener('click',ev=>{ev.stopPropagation();pick(p.id)});e.addEventListener('keydown',ev=>{if(ev.key==='Enter')pick(p.id)});
+  markers[p.id]=new maplibregl.Marker({element:e,anchor:'bottom',offset:[0,-7]}).setLngLat([p.ll[1],p.ll[0]]).addTo(map)});
+['solid','glass'].forEach(l=>{map.on('click',l,e=>{const id=e.features[0]?.properties.pid;if(id&&id!=='ctx')pick(id)});map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',l,()=>map.getCanvas().style.cursor='')});
+
+// camera
+const bounds=ps=>ps.reduce((b,p)=>b.extend([p.ll[1],p.ll[0]]),new maplibregl.LngLatBounds([ps[0].ll[1],ps[0].ll[0]],[ps[0].ll[1],ps[0].ll[0]]));
+const views={all:()=>bounds(P.filter(p=>p.ll)),nyc:()=>new maplibregl.LngLatBounds([-74.015,40.708],[-73.975,40.762]),li:()=>new maplibregl.LngLatBounds([-73.15,40.81],[-73.10,40.86])};
+function fit(v){stopOrbit();map.fitBounds(views[v](),{padding:40,pitch:v==='all'?30:52,bearing:v==='li'?-20:v==='nyc'?29:-12,duration:reduce?0:1800})}
+let introDone=false;
+function endIntro(){if(introDone)return;introDone=true;const v=$('#vintro');document.body.classList.remove('locked');if(v){v.classList.add('out');setTimeout(()=>{v.remove()},1700)}}
+function goHome(d){const cam=map.cameraForBounds(views.nyc(),{padding:30,bearing:29});map.jumpTo({center:cam.center,zoom:cam.zoom,pitch:52,bearing:29})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// opening: drone video full screen, then fade into the Manhattan map as the camera settles in
+let mapReady=false,vidDone=false;
+function finish(){if(introDone)return;const cam=map.cameraForBounds(views.nyc(),{padding:30,bearing:29});
+  if(mapReady&&!reduce){map.jumpTo({center:cam.center,zoom:cam.zoom-1.6,pitch:20,bearing:-5});map.flyTo({center:cam.center,zoom:cam.zoom,pitch:52,bearing:29,duration:3400,essential:true})}else if(mapReady)goHome();
+  endIntro()}
+map.on('load',()=>{mapReady=true;goHome();if(vidDone)finish()});
+{const v=$('#vid');
+ if(reduce){vidDone=true;endIntro()}
+ else{
+  v.playbackRate=.7;
+  const done=()=>{if(vidDone)return;vidDone=true;finish()};
+  v.addEventListener('timeupdate',()=>{if(v.duration&&v.currentTime>v.duration-.9)done()});
+  v.addEventListener('ended',done);v.addEventListener('error',done);
+  v.play().catch(()=>setTimeout(done,1800));
+  setTimeout(done,14000);
+  $('#skip').addEventListener('click',done);
+ }}
+$('#viewall').addEventListener('click',()=>{closeDetail();filt='All';document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c==='All'));renderCards();$('#info').classList.remove('on');fit('all')});
+$('#cards').addEventListener('mouseover',e=>{const c=e.target.closest('.card');document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('hov',!!c&&p.id==='pin-'+c.dataset.id))});
+$('#cards').addEventListener('mouseleave',()=>document.querySelectorAll('.pin.hov').forEach(p=>p.classList.remove('hov')));
+document.querySelectorAll('.views [data-v]').forEach(b=>b.addEventListener('click',()=>fit(b.dataset.v)));
+new ResizeObserver(()=>map.resize()).observe($('#map'));
+
+// orbit
+let orbiting=false,raf=0;
+function step(){map.setBearing(map.getBearing()+.08);raf=requestAnimationFrame(step)}
+function startOrbit(){if(orbiting)return;orbiting=true;$('#orbit').setAttribute('aria-pressed','true');raf=requestAnimationFrame(step)}
+function stopOrbit(){orbiting=false;cancelAnimationFrame(raf);$('#orbit').setAttribute('aria-pressed','false')}
+$('#orbit').addEventListener('click',()=>orbiting?stopOrbit():startOrbit());
+['mousedown','touchstart','wheel'].forEach(t=>map.getCanvasContainer().addEventListener(t,stopOrbit,{passive:true}));
+
+/* cards, selection */
+function renderCards(){
+  const ps=P.filter(p=>filt==='All'||p.cat===filt);
+  $('#cards').innerHTML=ps.map((p,i)=>`<button class="card${sel===p.id?' on':''}" data-id="${p.id}" style="animation-delay:${i*90+(introDone?0:500)}ms"><span class="ph"><img src="img/${p.id}-thumb.jpg" alt="" style="object-position:${crop[p.id]}"><span class="tag">${tags[p.id]}</span></span><b>${p.t}</b><small>${p.cat}</small></button>`).join('');
+  P.forEach(p=>{const m=markers[p.id];if(m)m.getElement().style.display=(filt==='All'||p.cat===filt)?'':'none'});
+}
+function pick(id){
+  if(!introDone)endIntro();
+  sel=id;const p=P.find(x=>x.id===id);
+  document.querySelectorAll('.pin').forEach(e=>e.classList.toggle('on',e.id==='pin-'+id));
+  document.querySelectorAll('.card').forEach(e=>e.classList.toggle('on',e.dataset.id===id));
+  const tok=++flyTok;
+  if(!p.ll){$('#info').classList.remove('on');openDetail(id);return}
+  closeDetail(true);
+  $('#info').innerHTML=`<img src="img/${p.id}-thumb.jpg" alt=""><div><b>${p.t}</b><small>${p.loc}<br>${p.course}</small><a href="#${p.id}" data-open="${p.id}">View project →</a><button class="x" aria-label="Close">×</button></div>`;
+  $('#info').classList.add('on');
+  stopOrbit();
+  map.once('moveend',()=>{if(tok!==flyTok)return;$('#info').classList.remove('on');openDetail(id);if(!reduce)startOrbit()});
+  const cc=p.cc||p.ll;map.flyTo({center:[cc[1],cc[0]],...p.cam,duration:reduce?0:3200,essential:true});
+}
+let flyTok=0;
+function openDetail(id){
+  const p=P.find(x=>x.id===id),i=P.indexOf(p),nx=P[(i+1)%P.length],pv=P[(i+P.length-1)%P.length];
+  $('#detail').innerHTML=`<button class="back" data-back>← All projects</button>
+   <div class="k">${p.n}. ${p.cat} · ${tags[p.id]}</div><h2>${p.t}</h2>
+   <dl><dt>Site</dt><dd>${p.loc}</dd><dt>Course</dt><dd>${p.course}</dd>${p.critic?`<dt>Critic</dt><dd>${p.critic}</dd>`:''}<dt>Team</dt><dd>${p.team}</dd></dl>
+   <p>${p.d}</p>
+   <div class="dimgs">${Array.from({length:p.imgs},(_,k)=>`<img src="${img(p,k+1)}" alt="${p.t}, board ${k+1}" loading="${k?'lazy':'eager'}">`).join('')}</div>
+   <div class="dnav"><button class="back" data-go="${pv.id}">← ${pv.t}</button><button class="back" data-go="${nx.id}">${nx.t} →</button></div>`;
+  $('#cards').hidden=true;$('#detail').hidden=false;showTool(id);
+  const t=$('#top').getBoundingClientRect().top;if(t<-40||t>window.innerHeight*.5)$('#top').scrollIntoView();
+}
+const PH=[[.01,'Today: the gribble-infested pier as it stands'],[.35,'Phase 1: heat lamps warm the outer pilings and the gribbles eat the end away'],[.65,'Phase 2: a habitable spine reaches into the river'],[.9,'Phase 3: the deck is gone, pilings stand in the water'],[1.01,'Fully decommissioned: the river reclaims the site']];
+function phase(t){return PH.find(p=>t<p[0])?.[1]||PH[PH.length-1][1]}
+let anim=0;
+function showTool(id){
+  cancelAnimationFrame(anim);const T=$('#tool');
+  if(id==='pier'){T.innerHTML=`<b>Decommission timeline</b><span class="ph2" id="ph">${phase(pierT)}</span><div class="row"><button class="play" id="play" aria-label="Play timeline">▶</button><input type="range" id="rng" min="0" max="100" value="${Math.round(pierT*100)}" aria-label="Decommission timeline"></div><div class="ticks"><span>Today</span><span>Habitable</span><span>Pilings</span><span>Gone</span></div>`}
+  else{T.hidden=true;return}
+  T.dataset.id=id;T.hidden=false;
+}
+function applyTool(v){setPier(v);$('#ph').textContent=phase(v)}
+$('#tool').addEventListener('input',e=>{if(e.target.id==='rng'){cancelAnimationFrame(anim);applyTool(e.target.value/100)}});
+$('#tool').addEventListener('click',e=>{if(!e.target.closest('#play'))return;cancelAnimationFrame(anim);
+  const r=$('#rng'),dur=9000;let v0=+r.value/100;if(v0>=1)v0=0;const t0=performance.now();
+  const stepA=now=>{const v=Math.min(1,v0+(now-t0)/dur*(1));r.value=Math.round(v*100);applyTool(v);if(v<1)anim=requestAnimationFrame(stepA)};
+  if(reduce){r.value=100;applyTool(1)}else anim=requestAnimationFrame(stepA)});
+function closeDetail(keep){$('#tool').hidden=true;cancelAnimationFrame(anim);if(pierT)setPier(0);if($('#detail').hidden)return;$('#detail').hidden=true;$('#cards').hidden=false;if(!keep){flyTok++;$('#info').classList.remove('on')}}
+$('#detail').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){pick(g.dataset.go);return}
+  if(e.target.closest('[data-back]')){closeDetail();sel=null;renderCards();document.querySelectorAll('.pin').forEach(x=>x.classList.remove('on'));stopOrbit();fit('nyc')}});
+$('#info').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();flyTok++;$('#info').classList.remove('on');openDetail(o.dataset.open);return}if(e.target.closest('.x')){$('#info').classList.remove('on');stopOrbit()}});
+$('#cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)pick(c.dataset.id)});
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.c;closeDetail();
+  document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCards();
+  const ps=P.filter(p=>p.ll&&(filt==='All'||p.cat===filt));
+  if(ps.length===1)pick(ps[0].id);else if(ps.length){stopOrbit();map.fitBounds(bounds(ps),{padding:60,pitch:30,duration:reduce?0:1500})}});
+renderCards();
+
+/* project page buttons, galleries, lightbox */
+document.addEventListener('click',e=>{
+  const l=e.target.closest('.loc');if(l){$('#top').scrollIntoView();pick(l.dataset.id)}
+  const g=e.target.closest('[data-g]');if(g){const el=$('#g-'+g.dataset.g);el.scrollBy({left:+g.dataset.d*el.clientWidth*.85})}
+  const im=e.target.closest('.gal img,.dimgs img');if(im){$('#lb img').src=im.src;$('#lb img').alt=im.alt;$('#lb').classList.add('on');$('#lb button').focus()}
+  if(e.target.closest('#lb')&&!e.target.matches('#lb img'))$('#lb').classList.remove('on');
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')$('#lb').classList.remove('on');
+  const g=document.activeElement?.closest?.('.gal');
+  if(g&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*g.clientWidth*.85})}
+});
+/* theme repaint */
+new MutationObserver(()=>{if(!map.isStyleLoaded())return;
+  map.setPaintProperty('water','background-color',col('--water'));map.setPaintProperty('land','fill-color',col('--land'));
+  map.setPaintProperty('coast','line-color',col('--coast'));map.setPaintProperty('lake','fill-color',col('--water'));
+  map.setPaintProperty('solid','fill-extrusion-color',['case',['==',['get','c'],'ctx'],col('--ctx'),['get','c']]);
+}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>
