@@ -9,7 +9,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Oswald:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111314);--ink:light-dark(#1b1b1b,#eceeee);--mute:light-dark(#6b7178,#9aa2a5);--line:light-dark(#d9dcdf,#2a2e30);--water:light-dark(#c4d5dc,#1a2833);--land:light-dark(#fbf3e9,#26292b);--coast:light-dark(#b3c4c9,#34495a);--ctx:light-dark(#f2ebe2,#3d3f42);--lbl:light-dark(#6a5a4c,#b3a393);--acc:#e2462b}
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#1b1b1b;--mute:#6b7178;--line:#d9dcdf;--water:#c4d5dc;--land:#fbf3e9;--coast:#b3c4c9;--ctx:#f2ebe2;--lbl:#6a5a4c;--acc:#e2462b}
+@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#ffffff,#111314);--ink:light-dark(#1b1b1b,#eceeee);--mute:light-dark(#6b7178,#9aa2a5);--line:light-dark(#d9dcdf,#2a2e30);--water:light-dark(#c4d5dc,#1a2833);--land:light-dark(#fbf3e9,#26292b);--coast:light-dark(#b3c4c9,#34495a);--ctx:light-dark(#f2ebe2,#3d3f42);--lbl:light-dark(#6a5a4c,#b3a393);--acc:#e2462b}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -19,7 +20,7 @@ h1,h2,h3{font-weight:300;line-height:1.08;margin:0}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
+html{scroll-padding-top:72px;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -48,18 +49,19 @@ nav a:hover{color:var(--ink)}
 .bar{display:flex;align-items:center;gap:30px;border-bottom:1px solid var(--line);padding:22px 0 14px;font:400 15px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em}
 .bar .lab{color:var(--mute);letter-spacing:.1em;white-space:nowrap}
 .filters{display:flex;gap:28px;flex:1;overflow-x:auto;scrollbar-width:none}
-.bar button{background:none;border:0;padding:6px 0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink);white-space:nowrap;border-bottom:2px solid transparent;min-height:40px}
+.bar button{flex:none;background:none;border:0;padding:6px 0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink);white-space:nowrap;border-bottom:2px solid transparent;min-height:40px}
 .bar button[aria-pressed=true]{border-bottom-color:var(--ink)}
-.bar button:hover{color:var(--acc)}
+@media(hover:hover){.bar button:hover{color:var(--acc)}}
 #viewall{color:var(--mute)}
 .front{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding:40px 0 60px;align-items:start}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:32px 22px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:30px 22px;align-items:start}
 .card{border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;width:100%;align-self:start}
-.ph{position:relative;display:block;aspect-ratio:2/3;overflow:hidden;background:var(--line)}
+.ph{position:relative;display:block;aspect-ratio:3/2;overflow:hidden;background:var(--line)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
-.card:hover .ph img,.card.on .ph img{transform:scale(1.04)}
-.tag{position:absolute;left:0;right:0;bottom:0;background:light-dark(#ffffffd9,#111314d9);text-align:center;font:400 17px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:12px 8px}
-.card b{display:block;font-weight:400;font-size:19px;line-height:1.3;margin-top:14px}
+.card.on .ph img{transform:scale(1.04)}
+@media(hover:hover){.card:hover .ph img{transform:scale(1.04)}}
+.tag{position:absolute;left:0;right:0;bottom:0;background:light-dark(#ffffffd9,#111314d9);text-align:center;font:400 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:7px 8px}
+.card b{display:block;font-weight:400;font-size:18px;line-height:1.3;margin-top:12px}
 .card small{display:block;color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:4px}
 .card.on b{color:var(--acc)}
 .card{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
@@ -70,10 +72,11 @@ nav a:hover{color:var(--ink)}
 .vt{position:absolute;left:clamp(20px,5vw,64px);bottom:clamp(28px,8vh,80px);z-index:1;color:#fff;animation:fin 1.4s .5s both}
 .vt b{display:block;font-weight:300;font-size:clamp(36px,6vw,72px);line-height:1.05}
 .vt span{display:block;font:400 clamp(12px,1.4vw,16px) Oswald,sans-serif;text-transform:uppercase;letter-spacing:.32em;margin-top:12px;opacity:.85}
-#skip{position:absolute;right:clamp(16px,4vw,48px);bottom:clamp(28px,8vh,80px);z-index:1;background:#0003;color:#fff;border:1px solid #fff8;min-height:44px;padding:0 18px;font:400 13px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.14em;backdrop-filter:blur(4px)}
+#skip{position:absolute;right:clamp(16px,4vw,48px);bottom:clamp(28px,8vh,80px);z-index:1;background:#0003;color:#fff;border:1px solid #fff8;min-height:44px;padding:0 18px;font:400 13px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.14em;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #skip:hover{background:#fff;color:#111}
 .vintro.out{opacity:0;pointer-events:none}
 body.locked{overflow:hidden}
+
 @keyframes fin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 .tool{position:absolute;left:12px;top:60px;z-index:5;width:min(360px,calc(100% - 24px));background:var(--bg);box-shadow:0 4px 18px #0003;padding:14px 16px 12px}
 .tool b{display:block;font:500 13px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em}
@@ -98,7 +101,8 @@ body.locked{overflow:hidden}
 .dnav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
 .mapbox{position:sticky;top:80px;height:calc(100vh - 100px);min-height:520px;background:var(--water)}
 #map{position:absolute;inset:0}
-@media(max-width:900px){#top{padding:0 16px}.bar{gap:18px}.bar .lab{display:none}.front{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:20px}.mapbox{position:relative;top:0;height:62vh;min-height:400px;order:-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.card b{font-size:16px}.tag{font-size:14px;padding:8px}}
+@media(max-width:900px){#top{padding:0 16px}.bar{gap:18px}.bar .lab{display:none}.front{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:20px}.mapbox{position:relative;top:0;height:62vh;min-height:400px;order:-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.card b{font-size:16px}.tag{font-size:12.5px;padding:6px}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr);gap:26px}}
 .views{position:absolute;left:12px;top:12px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 70px)}
 .views button{background:var(--bg);border:1px solid var(--line);height:38px;padding:0 13px;font:400 13px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em}
 .views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -123,6 +127,9 @@ body.locked{overflow:hidden}
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:light-dark(none,invert(1))}
 .maplibregl-ctrl-attrib{display:none}
 
+@media(max-width:600px){.filters{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent);padding-right:24px}.note{display:none}.views{gap:4px;max-width:calc(100% - 56px)}.views button{height:34px;padding:0 9px;font-size:11.5px;letter-spacing:.05em}
+ .tool{top:50px;left:8px;width:calc(100% - 60px);padding:10px 12px 8px}.tool .ph2{min-height:0;font-size:12.5px}.tool .ticks{padding-left:50px;font-size:10px}
+ #skip{top:calc(16px + env(safe-area-inset-top,0px));bottom:auto;min-height:40px;padding:0 14px}.vt span{letter-spacing:.22em}}
 </style>
 <section id="top">
   <div class="bar">
@@ -216,7 +223,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* filters, project sections */
 $('#filters').innerHTML=cats.map(c=>`<button aria-pressed="${c===filt}" data-c="${c}">${c}</button>`).join('');
-const crop={ronk:'52% 50%',terra:'30% 50%',recy:'58% 50%',pier:'72% 40%',tech:'38% 50%'};
+const crop={ronk:'50% 50%',terra:'40% 50%',recy:'50% 50%',pier:'60% 50%',tech:'45% 50%'};
 const tags={ronk:'Lake Ronkonkoma',terra:'East Village',recy:'Lower East Side',pier:'Hudson River',tech:'Building Technology'};
 $('#projlist').innerHTML=P.map(p=>`<article class="proj" id="${p.id}">
  <div class="head"><div><div class="k">${p.n}. ${p.cat}</div><h2>${p.t}</h2>
@@ -305,7 +312,7 @@ const lake={type:'Feature',geometry:{type:'Polygon',coordinates:[(()=>{const r=[
 /* ---------- map ---------- */
 const probe=document.createElement('i');probe.hidden=true;document.body.append(probe);
 const col=k=>{probe.style.color=`var(${k})`;return getComputedStyle(probe).color};
-const map=new maplibregl.Map({container:'map',attributionControl:false,maxPitch:75,minZoom:8,maxZoom:19,
+const map=new maplibregl.Map({container:'map',cooperativeGestures:matchMedia('(pointer:coarse)').matches,attributionControl:false,maxPitch:75,minZoom:8,maxZoom:19,
   maxBounds:[[-74.8,40.2],[-72.2,41.4]],center:[-73.6,40.78],zoom:9,
   style:{version:8,sources:{land:{type:'geojson',data:{type:'FeatureCollection',features:[]}},lake:{type:'geojson',data:lake},models:{type:'geojson',data:MODELS},ripple:{type:'geojson',data:{type:'FeatureCollection',features:[]}},pipes:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
    light:{anchor:'map',position:[1.5,250,55],intensity:.24,color:'#fff4e8'},
@@ -427,7 +434,8 @@ function openDetail(id){theme(id);
    <div class="dimgs">${Array.from({length:p.imgs},(_,k)=>`<img src="${img(p,k+1)}" alt="${p.t}, board ${k+1}" loading="${k?'lazy':'eager'}">`).join('')}</div>
    <div class="dnav"><button class="back" data-go="${pv.id}">← ${pv.t}</button><button class="back" data-go="${nx.id}">${nx.t} →</button></div>`;
   $('#cards').hidden=true;$('#detail').hidden=false;showTool(id);
-  const d=$('#detail').getBoundingClientRect().top;if(Math.abs(d-80)>8)window.scrollTo({top:window.scrollY+d-80,behavior:reduce?'auto':'smooth'});
+  const narrow=matchMedia('(max-width:900px)').matches,el=narrow?$('.mapbox'):$('#detail'),off=narrow?72:80,d=el.getBoundingClientRect().top;
+  if(Math.abs(d-off)>8)window.scrollTo({top:window.scrollY+d-off,behavior:reduce?'auto':'smooth'});
 }
 const PH=[[.01,'Today: the gribble-infested pier as it stands'],[.35,'Phase 1: heat lamps warm the outer pilings and the gribbles eat the end away'],[.65,'Phase 2: a habitable spine reaches into the river'],[.9,'Phase 3: the deck is gone, pilings stand in the water'],[1.01,'Fully decommissioned: the river reclaims the site']];
 function phase(t){return PH.find(p=>t<p[0])?.[1]||PH[PH.length-1][1]}
