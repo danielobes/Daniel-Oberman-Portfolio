@@ -120,6 +120,14 @@ body.locked{overflow:hidden}
 .maplibregl-ctrl-group{background:var(--bg)!important}
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:light-dark(none,invert(1))}
 .maplibregl-ctrl-attrib{display:none}
+.mapbox{transition:background .6s}
+.mapbox.night{background:#0a1521}
+.night .lbl{color:#9db0c4;text-shadow:0 0 3px #0a1521}.night .lbl.wet{color:#5d82a3}
+.night .views button{background:#121a22;color:#dfe7ef;border-color:#2a3744}
+.night .views button[aria-pressed=true]{background:#ffd27a;color:#111;border-color:#ffd27a}
+.night .note{color:#7f90a1}
+.night .maplibregl-ctrl-group{background:#121a22!important}.night .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
+.night .tool,.night .info{background:#121a22;color:#e6edf3}
 </style>
 <section id="top">
   <div class="bar">
@@ -133,7 +141,7 @@ body.locked{overflow:hidden}
       <div id="map" role="region" aria-label="3D map of project sites"></div>
       <div class="views">
         <button data-v="nyc">Manhattan</button><button data-v="li">Long Island</button>
-        <button id="orbit" aria-pressed="false">Orbit</button>
+        <button id="orbit" aria-pressed="false">Orbit</button><button id="night" aria-pressed="false">Night</button>
       </div>
       <div class="info" id="info" aria-live="polite"></div>
       <div class="tool" id="tool" hidden></div>
@@ -189,7 +197,7 @@ body.locked{overflow:hidden}
 <script>
 {
 const P=[
- {id:'ronk',n:1,t:'Lake Ronkonkoma Filtration Park',loc:'Lake Ronkonkoma, Long Island',cat:'Landscape + ecology',ll:[40.8346,-73.1257],cam:{zoom:16.1,pitch:62,bearing:-25},
+ {id:'ronk',n:1,t:'Lake Ronkonkoma Filtration Park',loc:'Lake Ronkonkoma, Long Island',cat:'Landscape + ecology',ll:[40.8346,-73.1257],cam:{zoom:16.6,pitch:60,bearing:-25},
   course:'Adv. Studio IV, Fields of Play',critic:'Rachely Rotem',team:'Daniel Oberman (research with Harrison Davies)',
   d:'My architectural intervention is designed to improve water quality and reduce algae growth through the use of subsurface aeration systems integrated into a floating structure. These systems introduce oxygen into the water, helping to restore ecological balance and limit harmful algae production. The project includes research centers focused on monitoring and advancing these remediation strategies. A shading system is incorporated into the design to visually map the location of the aeration pipes, creating a direct connection between the architecture and the environmental systems below. The recreational program features spaces for kayaking and fishing, along with areas for dining, relaxation, and observation. Dedicated viewing surfaces allow users to engage with the underwater environment, making visible the aeration process and the development of fish habitats.',imgs:5},
  {id:'terra',n:2,t:'Terracotta Lofts',loc:'324 East 5th Street, East Village',cat:'Housing',ll:[40.72595,-73.98795],cam:{zoom:18.1,pitch:58,bearing:190},cc:[40.72583,-73.98804],
@@ -294,7 +302,19 @@ const COL=frame([40.80797,-73.96188],29), colLL=(x,y)=>{const q=COL(x,y);return[
 const BASE=feats.splice(0);
 let pierT=0,TD=null,pierF=pierFeats(0),terraF=[];
 const MODELS={type:'FeatureCollection',features:[...BASE,...pierF]};
-function refresh(){MODELS.features=[...BASE,...pierF,...terraF];const src=map.getSource('models');if(src)src.setData(MODELS)}
+let night=false;
+const hsh=n=>{n=Math.imul(n^61,2654435761)>>>0;n^=n>>>15;return(n%1000)/1000};
+function nightify(fs){const out=[];
+  fs.forEach((f,i)=>{const P=f.properties;
+    if(P.g||P.h-P.b<6||!(P.pid==='ctx'||P.pid==='terra')){out.push(f);return}
+    const brick=P.pid==='terra',dark=brick?'#4a221c':'#252d35',lit=['#ffd27a','#ffe3a8','#f6c46a'],gx=Math.round(f.geometry.coordinates[0][0][0]*8000);
+    const mk=(b,h,c)=>out.push({type:'Feature',properties:{...P,b,h,c},geometry:f.geometry});
+    const g0=Math.min(P.h,P.b+4.2);mk(P.b,g0,hsh(i*7+1)<.55?'#ffcf80':dark);
+    let z=g0,fl=0;
+    while(z+3.4<=P.h){const on=hsh((brick?gx:i)*131+fl*17)<(brick?.6:.42);mk(z,z+2.2,dark);mk(z+2.2,z+3.4,on?lit[fl%3]:'#1b2128');z+=3.4;fl++}
+    if(z<P.h)mk(z,P.h,dark)});
+  return out}
+function refresh(){const fs=[...BASE,...pierF,...terraF];MODELS.features=night?nightify(fs):fs;const src=map.getSource('models');if(src)src.setData(MODELS)}
 function setPier(t){pierT=t;pierF=pierFeats(t);refresh()}
 const lake={type:'Feature',geometry:{type:'Polygon',coordinates:[(()=>{const r=[];for(let a=0;a<=6.3;a+=.15){const k=1+.06*Math.cos(3*a)+.04*Math.sin(2*a);r.push([-73.1257+.0068*k*Math.cos(a),40.8346+.0052*k*Math.sin(a)])}r.push(r[0]);return r})()]}};
 
@@ -303,13 +323,16 @@ const probe=document.createElement('i');probe.hidden=true;document.body.append(p
 const col=k=>{probe.style.color=`var(${k})`;return getComputedStyle(probe).color};
 const map=new maplibregl.Map({container:'map',attributionControl:false,maxPitch:75,minZoom:8,maxZoom:19,
   maxBounds:[[-74.8,40.2],[-72.2,41.4]],center:[-73.6,40.78],zoom:9,
-  style:{version:8,sources:{land:{type:'geojson',data:{type:'FeatureCollection',features:[]}},lake:{type:'geojson',data:lake},models:{type:'geojson',data:MODELS}},
+  style:{version:8,sources:{land:{type:'geojson',data:{type:'FeatureCollection',features:[]}},lake:{type:'geojson',data:lake},models:{type:'geojson',data:MODELS},ripple:{type:'geojson',data:{type:'FeatureCollection',features:[]}},pipes:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
    light:{anchor:'map',position:[1.4,210,35],intensity:.22,color:'#ffffff'},
    layers:[
     {id:'water',type:'background',paint:{'background-color':col('--water')}},
     {id:'land',type:'fill',source:'land',paint:{'fill-color':col('--land')}},
     {id:'coast',type:'line',source:'land',paint:{'line-color':col('--coast'),'line-width':.8}},
     {id:'lake',type:'fill',source:'lake',paint:{'fill-color':col('--water'),'fill-outline-color':col('--coast')}},
+    {id:'pipes',type:'line',source:'pipes',minzoom:13.5,paint:{'line-color':'#5f97b3','line-width':['interpolate',['linear'],['zoom'],14,.6,18,2.2],'line-dasharray':[2,2],'line-opacity':.55}},
+    {id:'ripple',type:'line',source:'ripple',minzoom:13.5,filter:['==',['geometry-type'],'LineString'],paint:{'line-color':'#2f7aa3','line-opacity':['get','o'],'line-width':['interpolate',['linear'],['zoom'],14,.6,18,2.4]}},
+    {id:'bubbles',type:'circle',source:'ripple',minzoom:14.5,filter:['==',['geometry-type'],'Point'],paint:{'circle-color':'#2f7aa3','circle-opacity':['get','o'],'circle-radius':['interpolate',['linear'],['zoom'],15,['*',['get','r'],.6],18,['*',['get','r'],2.2]]}},
     {id:'solid',type:'fill-extrusion',source:'models',filter:['==',['get','g'],0],minzoom:12,
      paint:{'fill-extrusion-color':['case',['==',['get','c'],'ctx'],col('--ctx'),['get','c']],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],12,0,13,1],'fill-extrusion-vertical-gradient':true}},
     {id:'glass',type:'fill-extrusion',source:'models',filter:['==',['get','g'],1],minzoom:12,
@@ -402,6 +425,7 @@ function pick(id){
   $('#info').innerHTML=`<img src="img/${p.id}-thumb.jpg" alt=""><div><b>${p.t}</b><small>${p.loc}<br>${p.course}</small><a href="#${p.id}" data-open="${p.id}">View project →</a><button class="x" aria-label="Close">×</button></div>`;
   $('#info').classList.add('on');
   stopOrbit();
+  map.stop();
   map.once('moveend',()=>{if(tok!==flyTok)return;$('#info').classList.remove('on');openDetail(id);if(!reduce)startOrbit()});
   const cc=p.cc||p.ll;map.flyTo({center:[cc[1],cc[0]],...p.cam,duration:reduce?0:3200,essential:true});
 }
@@ -455,12 +479,42 @@ document.addEventListener('keydown',e=>{
   const g=document.activeElement?.closest?.('.gal');
   if(g&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*g.clientWidth*.85})}
 });
-/* theme repaint */
-new MutationObserver(()=>{if(!map.isStyleLoaded())return;
-  map.setPaintProperty('water','background-color',col('--water'));map.setPaintProperty('land','fill-color',col('--land'));
-  map.setPaintProperty('coast','line-color',col('--coast'));map.setPaintProperty('lake','fill-color',col('--water'));
-  map.setPaintProperty('solid','fill-extrusion-color',['case',['==',['get','c'],'ctx'],col('--ctx'),['get','c']]);
-}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+/* palette: day follows the page theme, night is its own dark map */
+function applyPalette(){if(!map.getLayer('water'))return;
+  const p=night?{w:'#0a1521',l:'#111920',c:'#22323f',x:'#252d35',k:'#0c1a28'}:{w:col('--water'),l:col('--land'),c:col('--coast'),x:col('--ctx'),k:col('--water')};
+  map.setPaintProperty('water','background-color',p.w);map.setPaintProperty('land','fill-color',p.l);
+  map.setPaintProperty('coast','line-color',p.c);map.setPaintProperty('lake','fill-color',p.k);
+  map.setPaintProperty('solid','fill-extrusion-color',['case',['==',['get','c'],'ctx'],p.x,['get','c']]);
+  map.setPaintProperty('ripple','line-color',night?'#9fe6ff':'#2f7aa3');map.setPaintProperty('bubbles','circle-color',night?'#c9f3ff':'#2f7aa3');
+  map.setLight(night?{anchor:'map',position:[1.2,200,50],intensity:.42,color:'#9fb4ff'}:{anchor:'map',position:[1.4,210,35],intensity:.22,color:'#ffffff'});
+  $('.mapbox').classList.toggle('night',night)}
+new MutationObserver(applyPalette).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function setNight(on){night=on;$('#night').setAttribute('aria-pressed',on);try{localStorage.setItem('mapNight',on?'1':'')}catch(e){}applyPalette();refresh()}
+$('#night').addEventListener('click',()=>setNight(!night));
+map.on('load',()=>{let saved=false;try{saved=localStorage.getItem('mapNight')==='1'}catch(e){}if(saved)setNight(true)});
+
+/* living lake: ripples and bubbles rise from the aeration points beneath the platforms */
+{const f=frame([40.8346,-73.1257],0);
+ const pts=[[-90,40],[-20,70],[40,30],[-50,-30],[30,-50],[100,-10],[-120,-40],[0,10],[70,62],[-78,-82],[66,-96],[136,38],[-150,10]];
+ const order=[0,1,2,5,11,9,3,6,12,0];
+ map.on('load',()=>{map.getSource('pipes').setData({type:'FeatureCollection',features:[
+   {type:'Feature',properties:{},geometry:{type:'LineString',coordinates:order.map(i=>f(...pts[i]))}},
+   {type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[f(...pts[3]),f(...pts[7]),f(...pts[2]),f(...pts[8])]}},
+   {type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[f(...pts[4]),f(...pts[10]),f(...pts[9])]}}]})});
+ const ring=(x,y,r)=>{const c=[];for(let k=0;k<=36;k++){const a=k/36*2*Math.PI;c.push(f(x+r*Math.cos(a),y+r*Math.sin(a)))}return c};
+ function frameAt(t){const fs=[];
+   pts.forEach(([x,y],i)=>{const off=hsh(i+3);
+     for(let k=0;k<3;k++){const ph=(t/3.2+off+k/3)%1;fs.push({type:'Feature',properties:{o:+(.75*(1-ph)**1.4).toFixed(3)},geometry:{type:'LineString',coordinates:ring(x,y,4+ph*46)}})}
+     for(let k=0;k<4;k++){const ph=(t/1.6+off*3+k/4)%1,a=(i*2.4+k*1.7)%6.283,rr=2+6*hsh(i*9+k);
+       fs.push({type:'Feature',properties:{o:+(.9*(1-ph)).toFixed(3),r:1.2+2.2*ph},geometry:{type:'Point',coordinates:f(x+rr*Math.cos(a),y+rr*Math.sin(a))}})}});
+   return{type:'FeatureCollection',features:fs}}
+ const LAKE=new maplibregl.LngLat(-73.1257,40.8346);let last=0;
+ function tick(now){requestAnimationFrame(tick);
+   if(now-last<50||document.hidden)return;last=now;
+   const src=map.getSource('ripple');if(!src||map.getZoom()<13.5||!map.getBounds().contains(LAKE))return;
+   src.setData(frameAt(reduce?1.1:now/1000))}
+ map.on('load',()=>requestAnimationFrame(tick));
+}
 }
 </script>
 </body>
