@@ -9,11 +9,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Oswald:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111314);--ink:light-dark(#1b1b1b,#eceeee);--mute:light-dark(#6b7178,#9aa2a5);--line:light-dark(#d9dcdf,#2a2e30);--water:light-dark(#d6e6f3,#1a2833);--land:light-dark(#ffffff,#22272b);--coast:light-dark(#bcd2e4,#34495a);--ctx:light-dark(#e3e7ec,#3a4046);--lbl:light-dark(#4f5d6b,#93a3b3);--acc:#e2462b}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111314);--ink:light-dark(#1b1b1b,#eceeee);--mute:light-dark(#6b7178,#9aa2a5);--line:light-dark(#d9dcdf,#2a2e30);--water:light-dark(#c4d5dc,#1a2833);--land:light-dark(#fbf3e9,#26292b);--coast:light-dark(#b3c4c9,#34495a);--ctx:light-dark(#f2ebe2,#3d3f42);--lbl:light-dark(#6a5a4c,#b3a393);--acc:#e2462b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip;transition:background-color .9s ease,color .9s ease}
+header,.tool,.views button,.tag{transition:background-color .9s ease,color .9s ease,border-color .9s ease}
 h1,h2,h3{font-weight:300;line-height:1.08;margin:0}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -84,13 +85,14 @@ body.locked{overflow:hidden}
 .tool .ticks{display:flex;justify-content:space-between;font:400 11px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);padding-left:52px}
 .detail{animation:din .5s ease both}
 @keyframes din{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.back{background:none;border:0;padding:0;min-height:44px;font:400 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+.back{background:none;border:0;padding:0;min-height:36px;font:400 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
 .back:hover{color:var(--acc)}
-.detail .k{font:400 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin-top:18px}
-.detail h2{font-size:clamp(32px,3.6vw,46px);margin:6px 0 18px}
-.detail dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;font-size:14px;margin:0 0 20px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.detail .k{font:400 12.5px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin-top:6px}
+.detail h2{font-size:clamp(26px,2.6vw,34px);margin:4px 0 12px}
+.detail dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1.4fr);gap:2px 12px;font-size:12.5px;line-height:1.45;margin:0 0 12px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .detail dt{color:var(--mute)}.detail dd{margin:0}
-.detail p{margin:0 0 28px;max-width:68ch}
+@media(max-width:1100px){.detail dl{grid-template-columns:auto minmax(0,1fr)}}
+.detail p{margin:0 0 14px;font-size:13.5px;line-height:1.5;color:var(--ink);opacity:.88}
 .dimgs{display:grid;gap:14px}
 .dimgs img{width:100%;height:auto;display:block;background:var(--line);cursor:zoom-in}
 .dnav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
@@ -120,14 +122,7 @@ body.locked{overflow:hidden}
 .maplibregl-ctrl-group{background:var(--bg)!important}
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:light-dark(none,invert(1))}
 .maplibregl-ctrl-attrib{display:none}
-.mapbox{transition:background .6s}
-.mapbox.night{background:#0a1521}
-.night .lbl{color:#9db0c4;text-shadow:0 0 3px #0a1521}.night .lbl.wet{color:#5d82a3}
-.night .views button{background:#121a22;color:#dfe7ef;border-color:#2a3744}
-.night .views button[aria-pressed=true]{background:#ffd27a;color:#111;border-color:#ffd27a}
-.night .note{color:#7f90a1}
-.night .maplibregl-ctrl-group{background:#121a22!important}.night .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
-.night .tool,.night .info{background:#121a22;color:#e6edf3}
+
 </style>
 <section id="top">
   <div class="bar">
@@ -141,7 +136,7 @@ body.locked{overflow:hidden}
       <div id="map" role="region" aria-label="3D map of project sites"></div>
       <div class="views">
         <button data-v="nyc">Manhattan</button><button data-v="li">Long Island</button>
-        <button id="orbit" aria-pressed="false">Orbit</button><button id="night" aria-pressed="false">Night</button>
+        <button id="orbit" aria-pressed="false">Orbit</button>
       </div>
       <div class="info" id="info" aria-live="polite"></div>
       <div class="tool" id="tool" hidden></div>
@@ -209,7 +204,7 @@ const P=[
  {id:'pier',n:4,t:'Gribble Decommission',loc:'Pier 76, Hudson River',cat:'Waterfront',ll:[40.7577,-74.0066],cam:{zoom:16.9,pitch:58,bearing:-20},
   course:'Core Studio I, Fall 2024',critic:'Amina Blacksher',team:'Daniel Oberman',
   d:'Pier 76 stands at a crucial intersection of development and demolition. The site has been severely impacted by a gribble infestation, necessitating a $150 million repair to restore its structural pilings. My project aims to explore a sustainable and cost-effective approach to decommissioning coastal structures, leveraging the natural behavior of gribbles to facilitate the process. By harnessing the gribbles\u2019 rapid reproduction at an ideal temperature of 73\u00b0F, my design incorporates heat lamp devices fixed to the pilings below the high tide line. As a designer, I can strategically manage which sections of the site are decommissioned, creating an articulation of control. The site will be sculpted into a form that, at first, may be habitable by humans but later may be completely decommissioned.',imgs:3},
- {id:'tech',n:5,t:'Tech IV + V',loc:'Technical studies, no single site',cat:'Technology',ll:null,
+ {id:'tech',n:5,t:'Tech IV + V',loc:'Technical studies, no single site',cat:'Building Technology',ll:null,
   course:'Tech IV + V',critic:'',team:'Full-scale CLT raised floor storefront: D. Oberman, B. Reed, J. Zhang, P. Osathanugrah, P. Wiriyapanlert, T. Hu. Closed-cavity facade adaptive reuse (full CD set): D. Oberman, L. Calandri, B. Reed, E. Yared, J. VanderMolen',
   d:'A full-scale CLT raised floor storefront assembly, built and tested, and a complete construction document set for a closed-cavity facade on an adaptive reuse building.',imgs:1}
 ];
@@ -222,7 +217,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* filters, project sections */
 $('#filters').innerHTML=cats.map(c=>`<button aria-pressed="${c===filt}" data-c="${c}">${c}</button>`).join('');
 const crop={ronk:'52% 50%',terra:'30% 50%',recy:'58% 50%',pier:'72% 40%',tech:'38% 50%'};
-const tags={ronk:'Lake Ronkonkoma',terra:'East Village',recy:'Lower East Side',pier:'Hudson River',tech:'Technology'};
+const tags={ronk:'Lake Ronkonkoma',terra:'East Village',recy:'Lower East Side',pier:'Hudson River',tech:'Building Technology'};
 $('#projlist').innerHTML=P.map(p=>`<article class="proj" id="${p.id}">
  <div class="head"><div><div class="k">${p.n}. ${p.cat}</div><h2>${p.t}</h2>
   <dl><dt>Site</dt><dd>${p.loc}</dd><dt>Course</dt><dd>${p.course}</dd>${p.critic?`<dt>Critic</dt><dd>${p.critic}</dd>`:''}<dt>Team</dt><dd>${p.team}</dd></dl>
@@ -302,19 +297,8 @@ const COL=frame([40.80797,-73.96188],29), colLL=(x,y)=>{const q=COL(x,y);return[
 const BASE=feats.splice(0);
 let pierT=0,TD=null,pierF=pierFeats(0),terraF=[];
 const MODELS={type:'FeatureCollection',features:[...BASE,...pierF]};
-let night=false;
 const hsh=n=>{n=Math.imul(n^61,2654435761)>>>0;n^=n>>>15;return(n%1000)/1000};
-function nightify(fs){const out=[];
-  fs.forEach((f,i)=>{const P=f.properties;
-    if(P.g||P.h-P.b<6||!(P.pid==='ctx'||P.pid==='terra')){out.push(f);return}
-    const brick=P.pid==='terra',dark=brick?'#4a221c':'#252d35',lit=['#ffd27a','#ffe3a8','#f6c46a'],gx=Math.round(f.geometry.coordinates[0][0][0]*8000);
-    const mk=(b,h,c)=>out.push({type:'Feature',properties:{...P,b,h,c},geometry:f.geometry});
-    const g0=Math.min(P.h,P.b+4.2);mk(P.b,g0,hsh(i*7+1)<.55?'#ffcf80':dark);
-    let z=g0,fl=0;
-    while(z+3.4<=P.h){const on=hsh((brick?gx:i)*131+fl*17)<(brick?.6:.42);mk(z,z+2.2,dark);mk(z+2.2,z+3.4,on?lit[fl%3]:'#1b2128');z+=3.4;fl++}
-    if(z<P.h)mk(z,P.h,dark)});
-  return out}
-function refresh(){const fs=[...BASE,...pierF,...terraF];MODELS.features=night?nightify(fs):fs;const src=map.getSource('models');if(src)src.setData(MODELS)}
+function refresh(){MODELS.features=[...BASE,...pierF,...terraF];const src=map.getSource('models');if(src)src.setData(MODELS)}
 function setPier(t){pierT=t;pierF=pierFeats(t);refresh()}
 const lake={type:'Feature',geometry:{type:'Polygon',coordinates:[(()=>{const r=[];for(let a=0;a<=6.3;a+=.15){const k=1+.06*Math.cos(3*a)+.04*Math.sin(2*a);r.push([-73.1257+.0068*k*Math.cos(a),40.8346+.0052*k*Math.sin(a)])}r.push(r[0]);return r})()]}};
 
@@ -324,7 +308,8 @@ const col=k=>{probe.style.color=`var(${k})`;return getComputedStyle(probe).color
 const map=new maplibregl.Map({container:'map',attributionControl:false,maxPitch:75,minZoom:8,maxZoom:19,
   maxBounds:[[-74.8,40.2],[-72.2,41.4]],center:[-73.6,40.78],zoom:9,
   style:{version:8,sources:{land:{type:'geojson',data:{type:'FeatureCollection',features:[]}},lake:{type:'geojson',data:lake},models:{type:'geojson',data:MODELS},ripple:{type:'geojson',data:{type:'FeatureCollection',features:[]}},pipes:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
-   light:{anchor:'map',position:[1.4,210,35],intensity:.22,color:'#ffffff'},
+   light:{anchor:'map',position:[1.5,250,55],intensity:.24,color:'#fff4e8'},
+   sky:{'sky-color':'#f2b67a','horizon-color':'#ffe0bb','fog-color':'#fde6cc','sky-horizon-blend':.7,'horizon-fog-blend':.55,'fog-ground-blend':.35,'atmosphere-blend':.8},
    layers:[
     {id:'water',type:'background',paint:{'background-color':col('--water')}},
     {id:'land',type:'fill',source:'land',paint:{'fill-color':col('--land')}},
@@ -421,16 +406,19 @@ function pick(id){
   document.querySelectorAll('.card').forEach(e=>e.classList.toggle('on',e.dataset.id===id));
   const tok=++flyTok;
   if(!p.ll){$('#info').classList.remove('on');openDetail(id);return}
-  closeDetail(true);
-  $('#info').innerHTML=`<img src="img/${p.id}-thumb.jpg" alt=""><div><b>${p.t}</b><small>${p.loc}<br>${p.course}</small><a href="#${p.id}" data-open="${p.id}">View project →</a><button class="x" aria-label="Close">×</button></div>`;
-  $('#info').classList.add('on');
+  const wasOpen=!$('#detail').hidden;
+  closeDetail(true);$('#info').classList.remove('on');
   stopOrbit();
   map.stop();
-  map.once('moveend',()=>{if(tok!==flyTok)return;$('#info').classList.remove('on');openDetail(id);if(!reduce)startOrbit()});
+  map.once('moveend',()=>{if(tok===flyTok&&!reduce)startOrbit()});
+  if(wasOpen||reduce)openDetail(id);else setTimeout(()=>{if(tok===flyTok)openDetail(id)},450);
   const cc=p.cc||p.ll;map.flyTo({center:[cc[1],cc[0]],...p.cam,duration:reduce?0:3200,essential:true});
 }
 let flyTok=0;
-function openDetail(id){
+const THEMES={ronk:['#0f3a52','#eef6fa','#9cc3d6','#25546d','#7fd0f0'],terra:['#6b2a1f','#fbefe9','#e0b1a3','#874033','#ffb38f'],recy:['#173f2c','#eef7f0','#a6d1b3','#2a5a42','#7ee39a'],pier:['#1c2b35','#edf2f5','#a3b6c2','#33454f','#8ec5e0'],tech:['#4a3624','#f8f1e8','#d6bfa3','#634c36','#f0b878']};
+function theme(id){const r=document.documentElement.style,t=THEMES[id];
+  ['--bg','--ink','--mute','--line','--acc'].forEach((k,i)=>t?r.setProperty(k,t[i]):r.removeProperty(k))}
+function openDetail(id){theme(id);
   const p=P.find(x=>x.id===id),i=P.indexOf(p),nx=P[(i+1)%P.length],pv=P[(i+P.length-1)%P.length];
   $('#detail').innerHTML=`<button class="back" data-back>← All projects</button>
    <div class="k">${p.n}. ${p.cat} · ${tags[p.id]}</div><h2>${p.t}</h2>
@@ -439,7 +427,7 @@ function openDetail(id){
    <div class="dimgs">${Array.from({length:p.imgs},(_,k)=>`<img src="${img(p,k+1)}" alt="${p.t}, board ${k+1}" loading="${k?'lazy':'eager'}">`).join('')}</div>
    <div class="dnav"><button class="back" data-go="${pv.id}">← ${pv.t}</button><button class="back" data-go="${nx.id}">${nx.t} →</button></div>`;
   $('#cards').hidden=true;$('#detail').hidden=false;showTool(id);
-  const t=$('#top').getBoundingClientRect().top;if(t<-40||t>window.innerHeight*.5)$('#top').scrollIntoView();
+  const d=$('#detail').getBoundingClientRect().top;if(Math.abs(d-80)>8)window.scrollTo({top:window.scrollY+d-80,behavior:reduce?'auto':'smooth'});
 }
 const PH=[[.01,'Today: the gribble-infested pier as it stands'],[.35,'Phase 1: heat lamps warm the outer pilings and the gribbles eat the end away'],[.65,'Phase 2: a habitable spine reaches into the river'],[.9,'Phase 3: the deck is gone, pilings stand in the water'],[1.01,'Fully decommissioned: the river reclaims the site']];
 function phase(t){return PH.find(p=>t<p[0])?.[1]||PH[PH.length-1][1]}
@@ -456,7 +444,7 @@ $('#tool').addEventListener('click',e=>{if(!e.target.closest('#play'))return;can
   const r=$('#rng'),dur=9000;let v0=+r.value/100;if(v0>=1)v0=0;const t0=performance.now();
   const stepA=now=>{const v=Math.min(1,v0+(now-t0)/dur*(1));r.value=Math.round(v*100);applyTool(v);if(v<1)anim=requestAnimationFrame(stepA)};
   if(reduce){r.value=100;applyTool(1)}else anim=requestAnimationFrame(stepA)});
-function closeDetail(keep){$('#tool').hidden=true;cancelAnimationFrame(anim);if(pierT)setPier(0);if($('#detail').hidden)return;$('#detail').hidden=true;$('#cards').hidden=false;if(!keep){flyTok++;$('#info').classList.remove('on')}}
+function closeDetail(keep){if(!keep)theme(null);$('#tool').hidden=true;cancelAnimationFrame(anim);if(pierT)setPier(0);if($('#detail').hidden)return;$('#detail').hidden=true;$('#cards').hidden=false;if(!keep){flyTok++;$('#info').classList.remove('on')}}
 $('#detail').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){pick(g.dataset.go);return}
   if(e.target.closest('[data-back]')){closeDetail();sel=null;renderCards();document.querySelectorAll('.pin').forEach(x=>x.classList.remove('on'));stopOrbit();fit('nyc')}});
 $('#info').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();flyTok++;$('#info').classList.remove('on');openDetail(o.dataset.open);return}if(e.target.closest('.x')){$('#info').classList.remove('on');stopOrbit()}});
@@ -479,19 +467,13 @@ document.addEventListener('keydown',e=>{
   const g=document.activeElement?.closest?.('.gal');
   if(g&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*g.clientWidth*.85})}
 });
-/* palette: day follows the page theme, night is its own dark map */
+/* palette follows the page theme */
 function applyPalette(){if(!map.getLayer('water'))return;
-  const p=night?{w:'#0a1521',l:'#111920',c:'#22323f',x:'#252d35',k:'#0c1a28'}:{w:col('--water'),l:col('--land'),c:col('--coast'),x:col('--ctx'),k:col('--water')};
-  map.setPaintProperty('water','background-color',p.w);map.setPaintProperty('land','fill-color',p.l);
-  map.setPaintProperty('coast','line-color',p.c);map.setPaintProperty('lake','fill-color',p.k);
-  map.setPaintProperty('solid','fill-extrusion-color',['case',['==',['get','c'],'ctx'],p.x,['get','c']]);
-  map.setPaintProperty('ripple','line-color',night?'#9fe6ff':'#2f7aa3');map.setPaintProperty('bubbles','circle-color',night?'#c9f3ff':'#2f7aa3');
-  map.setLight(night?{anchor:'map',position:[1.2,200,50],intensity:.42,color:'#9fb4ff'}:{anchor:'map',position:[1.4,210,35],intensity:.22,color:'#ffffff'});
-  $('.mapbox').classList.toggle('night',night)}
+  map.setPaintProperty('water','background-color',col('--water'));map.setPaintProperty('land','fill-color',col('--land'));
+  map.setPaintProperty('coast','line-color',col('--coast'));map.setPaintProperty('lake','fill-color',col('--water'));
+  map.setPaintProperty('solid','fill-extrusion-color',['case',['==',['get','c'],'ctx'],col('--ctx'),['get','c']])}
 new MutationObserver(applyPalette).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-function setNight(on){night=on;$('#night').setAttribute('aria-pressed',on);try{localStorage.setItem('mapNight',on?'1':'')}catch(e){}applyPalette();refresh()}
-$('#night').addEventListener('click',()=>setNight(!night));
-map.on('load',()=>{let saved=false;try{saved=localStorage.getItem('mapNight')==='1'}catch(e){}if(saved)setNight(true)});
+try{localStorage.removeItem('mapNight')}catch(e){}
 
 /* living lake: ripples and bubbles rise from the aeration points beneath the platforms */
 {const f=frame([40.8346,-73.1257],0);
