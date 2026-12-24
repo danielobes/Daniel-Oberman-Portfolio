@@ -20,7 +20,7 @@ h1,h2,h3{font-weight:300;line-height:1.08;margin:0}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-html{scroll-padding-top:72px;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{scroll-padding-top:64px;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -218,7 +218,7 @@ body.locked{overflow:hidden}
 </style>
 <section id="about"><div class="wrap">
   <div class="ab-top">
-    <img class="ab-me" src="img/daniel.jpg" width="831" height="990" alt="Portrait of Daniel Oberman">
+    <img class="ab-me" src="daniel.jpg" width="831" height="990" alt="Portrait of Daniel Oberman">
     <div><p class="k">About Daniel Oberman</p><h2>Passionate about design-focused development and delivering housing to NYC</h2>
     <p class="bio">I am pursuing master’s degrees in Real Estate Development and Architecture at Columbia. I care most about delivering housing in an extremely supply-constrained market. My interest in housing has stemmed from building homes with Habitat for Humanity in high school.</p></div>
   </div>
@@ -274,7 +274,7 @@ $('#projlist').innerHTML=P.map(p=>`<article class="proj" id="${p.id}">
   <dl><dt>Site</dt><dd>${p.loc}</dd><dt>Course</dt><dd>${p.course}</dd>${p.critic?`<dt>Critic</dt><dd>${p.critic}</dd>`:''}<dt>Team</dt><dd>${p.team}</dd></dl>
   ${p.ll?`<button class="loc" data-id="${p.id}">See the 3D model</button>`:''}</div>
   <p>${p.d}</p></div>
- <div class="gal" id="g-${p.id}" tabindex="0" aria-label="${p.t} images">${Array.from({length:p.imgs},(_,i)=>`<figure><img loading="lazy" src="${img(p,i+1)}" alt="${p.t}, board ${i+1}"></figure>`).join('')}</div>
+ <div class="gal" id="g-${p.id}" tabindex="0" aria-label="${p.t} images">${Array.from({length:p.imgs},(_,i)=>`<figure><img loading="lazy" width="3200" height="2071" src="${img(p,i+1)}" alt="${p.t}, board ${i+1}"></figure>`).join('')}</div>
  ${p.imgs>1?`<div class="galnav"><button data-g="${p.id}" data-d="-1" aria-label="Previous image">←</button><button data-g="${p.id}" data-d="1" aria-label="Next image">→</button></div>`:''}
 </article>`).join('');
 
@@ -475,7 +475,7 @@ function openDetail(id){theme(id);
    <div class="k">${p.n}. ${p.cat} · ${tags[p.id]}</div><h2>${p.t}</h2>
    <dl><dt>Site</dt><dd>${p.loc}</dd><dt>Course</dt><dd>${p.course}</dd>${p.critic?`<dt>Critic</dt><dd>${p.critic}</dd>`:''}<dt>Team</dt><dd>${p.team}</dd></dl>
    <p>${p.d}</p>
-   <div class="dimgs">${Array.from({length:p.imgs},(_,k)=>`<img src="${img(p,k+1)}" alt="${p.t}, board ${k+1}" loading="${k?'lazy':'eager'}">`).join('')}</div>
+   <div class="dimgs">${Array.from({length:p.imgs},(_,k)=>`<img width="3200" height="2071" src="${img(p,k+1)}" alt="${p.t}, board ${k+1}" loading="${k?'lazy':'eager'}">`).join('')}</div>
    <div class="dnav"><button class="back" data-go="${pv.id}">← ${pv.t}</button><button class="back" data-go="${nx.id}">${nx.t} →</button></div>`;
   $('#cards').hidden=true;$('#detail').hidden=false;showTool(id);
   const narrow=matchMedia('(max-width:900px)').matches,el=narrow?$('.mapbox'):$('#detail'),off=narrow?72:80,d=el.getBoundingClientRect().top;
@@ -519,6 +519,14 @@ document.addEventListener('keydown',e=>{
   const g=document.activeElement?.closest?.('.gal');
   if(g&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*g.clientWidth*.85})}
 });
+/* menu links: if late-loading images leave the scroll short, finish the trip (stops if the visitor scrolls) */
+{let tm=0;const stop=()=>clearInterval(tm);
+ ['wheel','touchstart','keydown','mousedown'].forEach(t=>addEventListener(t,stop,{passive:true}));
+ document.querySelectorAll('header a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{stop();const el=$(a.getAttribute('href'));let last=-1,ok=0,n=0;
+  tm=setInterval(()=>{const y=Math.round(scrollY);if(++n>40)return stop();if(y!==last){last=y;return}
+   const off=el.getBoundingClientRect().top-64,max=document.documentElement.scrollHeight-innerHeight;
+   if(Math.abs(off)<4||(off>0&&y>=max-2)||(off<0&&y<=0)){if(++ok>5)stop();return}
+   ok=0;scrollTo({top:y+off,behavior:reduce?'auto':'smooth'})},200)}))}
 /* palette follows the page theme */
 function applyPalette(){if(!map.getLayer('water'))return;
   map.setPaintProperty('water','background-color',col('--water'));map.setPaintProperty('land','fill-color',col('--land'));
